@@ -2135,6 +2135,12 @@
   }
 
   var state = load();
+  // 주소 끝에 ?reset 을 붙여 열면 이 기기에 저장된 수락 기록을 모두 지운다
+  if (/[?&]reset\b/.test(location.search)) {
+    state = {};
+    save(state);
+    try { history.replaceState(null, '', location.pathname); } catch (e) {}
+  }
 
   function frameHTML(p) {
     return '<svg class="crown" viewBox="0 0 40 30" aria-hidden="true">'
@@ -2176,7 +2182,8 @@
       n.box.classList.add('here');
       who.textContent = n.p.name + ' 공주';
       ttl.textContent = n.p.title;
-      n.box.setAttribute('aria-label', n.p.name + ' 공주 참석 확정');
+      n.box.setAttribute('aria-label', n.p.name + ' 공주 참석 확정'
+        + (slug === me ? ' (누르면 취소할 수 있어요)' : ''));
       if (rec.word) {
         var w = document.createElement('span');
         w.className = 'word';
@@ -2244,13 +2251,24 @@
 
   // 내 액자를 누르면 묻는 창이 뜬다
   if (me) {
-    nodes[me].box.addEventListener('click', function () {
-      if (state[me]) return;
-      askLine.textContent = nodes[me].p.name
-        + ' 공주, 12월 19일에 만날 수 있나요?';
+    var askTitle = document.getElementById('askTitle');
+    var undoMode = false;
+    function openAsk(undo) {
+      undoMode = undo;
+      askTitle.textContent = undo ? '참석을 취소할까요?' : '무도회에 오실 건가요?';
+      askLine.textContent = undo
+        ? '액자가 다시 ??? 로 돌아가요. 나중에 다시 수락할 수 있어요.'
+        : nodes[me].p.name + ' 공주, 12월 19일에 만날 수 있나요?';
+      askWord.hidden = undo;
+      askNo.textContent = undo ? '그대로 둘게요' : '조금 더 생각';
+      askYes.textContent = undo ? '취소할게요' : '갈게요! 👑';
       askWord.value = '';
       ask.hidden = false;
-      setTimeout(function () { askWord.focus(); }, 50);
+      setTimeout(function () { (undo ? askNo : askWord).focus(); }, 50);
+    }
+    // 빈 액자를 누르면 수락, 채워진 내 액자를 누르면 취소를 묻는다
+    nodes[me].box.addEventListener('click', function () {
+      openAsk(!!state[me]);
     });
 
     askNo.addEventListener('click', function () { ask.hidden = true; });
@@ -2263,6 +2281,13 @@
 
     askYes.addEventListener('click', function () {
       ask.hidden = true;
+      if (undoMode) {
+        delete state[me];
+        save(state);
+        paint(me, false);
+        refresh(false);
+        return;
+      }
       state[me] = { at: Date.now(), word: askWord.value.trim().slice(0, 24) };
       save(state);
       paint(me, true);
