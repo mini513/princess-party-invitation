@@ -1267,6 +1267,127 @@
     animation: wordin .5s ease;
   }
 
+
+  /* ── 여섯 공주 다 모이면: 떡볶이 파티 ── */
+  .allhere button {
+    display: block;
+    margin: 10px auto 0;
+    font-family: var(--round);
+    font-size: .92rem;
+    color: #fff;
+    background: #E2382B;
+    border: 2.5px solid var(--ink);
+    border-radius: 999px;
+    padding: .55rem 1.2rem;
+    cursor: pointer;
+    box-shadow: 3px 4px 0 var(--ink);
+    text-shadow: none;
+  }
+  .allhere button:active { transform: translate(1px, 2px); box-shadow: 1px 2px 0 var(--ink); }
+
+  #party {
+    position: fixed;
+    inset: 0;
+    z-index: 75;
+    display: grid;
+    place-items: center;
+    padding: 16px;
+    overflow-y: auto;
+    background: rgba(25,12,34,.9);
+  }
+  .partycard {
+    width: min(100%, 25rem);
+    padding: 18px 14px 16px;
+    text-align: center;
+    border: 3px solid var(--ink);
+    border-radius: 22px;
+    background: #FFF6EC;
+    box-shadow: 6px 7px 0 #E2382B, 0 18px 44px rgba(0,0,0,.45);
+    animation: partyin .55s cubic-bezier(.3,1.4,.5,1);
+  }
+  .partycard h3 {
+    margin: 0;
+    font-family: var(--display);
+    font-weight: 400;
+    font-size: clamp(1.35rem, 6.4vw, 1.7rem);
+    line-height: 1.15;
+    color: #E2382B;
+    text-shadow: 2px 2px 0 #FFD166;
+  }
+  .partycard .sub {
+    margin: 6px 0 0;
+    font-family: var(--round);
+    font-size: .86rem;
+    color: var(--ink-soft);
+  }
+  .partyscene {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: 10px 0 0;
+    border-radius: 16px;
+    touch-action: manipulation;
+  }
+  .partyscene .pot { cursor: pointer; outline: none; }
+  .partyscene .pot:focus-visible .rim { stroke: var(--mint); stroke-width: 4; }
+  .partycard .tip {
+    margin: 8px 0 0;
+    font-family: var(--round);
+    font-size: .8rem;
+    color: #C0392B;
+  }
+  .partycard .tip b { font-weight: 400; color: var(--ink); }
+  .partyrow {
+    margin: 12px 0 0;
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+  }
+  .partyrow button {
+    font-family: var(--round);
+    font-size: .88rem;
+    color: var(--ink);
+    background: #fff;
+    border: 2.5px solid var(--ink);
+    border-radius: 999px;
+    padding: .5rem 1.1rem;
+    cursor: pointer;
+    box-shadow: 3px 4px 0 var(--lilac);
+  }
+  .partyrow button.go { background: var(--mint); box-shadow: 3px 4px 0 var(--grape); }
+  .partyrow button:active { transform: translate(1px, 2px); box-shadow: 1px 2px 0 var(--lilac); }
+  .partyimg { display: block; width: 100%; margin: 10px 0 0; border-radius: 14px; }
+
+  /* 등장: 테이블 → 공주들이 차례로 쏙 → 김 */
+  #party.play .ptable { animation: tablein .5s cubic-bezier(.3,1.3,.5,1) both; }
+  #party.play .pp { animation: ppin .55s cubic-bezier(.3,1.6,.5,1) both; }
+  #party.play .pname { animation: ppin .45s ease both; }
+  #party.play .pp1, #party.play .pname1 { animation-delay: .45s; }
+  #party.play .pp2, #party.play .pname2 { animation-delay: .65s; }
+  #party.play .pp3, #party.play .pname3 { animation-delay: .85s; }
+  #party.play .pp4, #party.play .pname4 { animation-delay: 1.05s; }
+  #party.play .pp5, #party.play .pname5 { animation-delay: 1.25s; }
+  #party.play .pp6, #party.play .pname6 { animation-delay: 1.45s; }
+  .pp { transform-box: fill-box; transform-origin: 50% 100%; }
+  .pp.chew { animation: chew .5s ease !important; }
+  .steam path { animation: steam 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+  .steam path:nth-child(2) { animation-delay: .8s; }
+  .steam path:nth-child(3) { animation-delay: 1.6s; }
+  .pot.boil .bub { animation: bub 1.2s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 50%; }
+  .pot .bub:nth-of-type(2n) { animation-delay: .5s; }
+  .nyam { pointer-events: none; }
+  .lights circle { animation: twinkle 1.6s ease-in-out infinite; }
+  .lights circle:nth-child(2n) { animation-delay: .8s; }
+  .partystill * { animation: none !important; }
+
+  @keyframes partyin { from { opacity: 0; transform: translateY(24px) scale(.94); } to { opacity: 1; transform: none; } }
+  @keyframes tablein { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: none; } }
+  @keyframes ppin { 0% { opacity: 0; transform: translateY(46px) scale(.7); } 100% { opacity: 1; transform: none; } }
+  @keyframes chew { 0%,100% { transform: none; } 30% { transform: translateY(-6px) scale(1.06); } 60% { transform: translateY(0) scale(.97, 1.03); } }
+  @keyframes steam { 0% { opacity: 0; transform: translateY(8px) scaleY(.6); } 40% { opacity: .85; } 100% { opacity: 0; transform: translateY(-18px) scaleY(1.1); } }
+  @keyframes bub { 0%,100% { transform: scale(.6); opacity: .5; } 50% { transform: scale(1.15); opacity: 1; } }
+  @keyframes twinkle { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
   }
@@ -1671,8 +1792,23 @@
 
   <ul class="frames" id="frames"></ul>
 
-  <p class="allhere" id="allhere" hidden>✨ 여섯 공주 전원 집합! 무도회 성립 ✨</p>
+  <div class="allhere" id="allhere" hidden>✨ 여섯 공주 전원 집합! 무도회 성립 ✨<button type="button" id="partyOpen">🌶️ 엽떡 파티 보러 가기</button></div>
 </section>
+
+<div id="party" hidden>
+  <div class="partycard" id="partycard" role="dialog" aria-modal="true" aria-labelledby="partyTitle">
+    <h3 id="partyTitle">여섯 공주 전원 집합!</h3>
+    <p class="sub">20대 라스트 무도회, 엽떡 파티 시작 🌶️</p>
+    <svg class="partyscene" id="partyscene" viewBox="0 0 360 290" role="img" aria-label="여섯 공주가 둥근 테이블에 둘러앉아 떡볶이를 나눠 먹는 그림"></svg>
+    <p class="tip" data-html2canvas-ignore>냄비를 <b>톡</b> 누르면 한 입씩 먹어요</p>
+    <img class="partyimg" id="partyImg" alt="떡볶이 파티 카드 이미지" hidden>
+    <div class="partyrow" data-html2canvas-ignore>
+      <button type="button" class="go" id="partySave">사진으로 저장 💾</button>
+      <button type="button" id="partyClose">닫기</button>
+    </div>
+  </div>
+</div>
+
 
 <div id="ask" hidden>
   <div class="askbox" role="dialog" aria-modal="true" aria-labelledby="askTitle">
@@ -2308,11 +2444,235 @@
       paint(me, true);
       refresh(true);
       if (!reduce) burst(nodes[me].box);
+      if (hall.classList.contains('full')) setTimeout(function () { openParty(true); }, reduce ? 0 : 1100);
     });
   }
 
+
+  // ── 여섯 공주가 다 모이면: 둘러앉아 떡볶이 나눠 먹기 ──
+  var party = document.getElementById('party');
+  var scene = document.getElementById('partyscene');
+  var partyImg = document.getElementById('partyImg');
+  var partySave = document.getElementById('partySave');
+  var NS = 'http://www.w3.org/2000/svg';
+  // 테이블 뒤 반원 자리 (가운데가 가장 멀다)
+  var SEATS = [
+    { x: 6, y: 112 }, { x: 62, y: 96 }, { x: 118, y: 86 },
+    { x: 172, y: 86 }, { x: 228, y: 96 }, { x: 284, y: 112 }
+  ];
+  var PW = 70, PH = 84;
+  var biteTimer = null;
+  var biting = false;
+
+  function inner(svg) {
+    return svg.replace(/^<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '');
+  }
+
+  function tteok(x, y, r) {
+    return '<rect x="' + (x - 7) + '" y="' + (y - 3) + '" width="14" height="6" rx="3" fill="#FBE6D2" stroke="#C0392B" stroke-width=".8" transform="rotate(' + r + ' ' + x + ' ' + y + ')"/>';
+  }
+
+  function buildScene() {
+    var h = '';
+    // 방: 벽, 가랜드, 꼬마전구
+    h += '<rect width="360" height="290" fill="#3A1D4E"/>';
+    h += '<rect y="226" width="360" height="64" fill="#2A1238"/>';
+    h += '<path d="M0 10 Q45 38 90 12 Q135 38 180 12 Q225 38 270 12 Q315 38 360 10" fill="none" stroke="#FFD166" stroke-width="1.5"/>';
+    var flags = ['#E2382B', '#FFD166', '#FF3D92', '#7BE0D6', '#E2382B', '#FFD166', '#C9A7FF', '#FF3D92'];
+    for (var f = 0; f < 8; f++) {
+      var fx = 22 + f * 45, fy = f % 2 ? 26 : 22;
+      h += '<path d="M' + (fx - 8) + ' ' + (fy - 3) + ' L' + (fx + 8) + ' ' + (fy - 3) + ' L' + fx + ' ' + (fy + 14) + ' Z" fill="' + flags[f] + '"/>';
+    }
+    h += '<g class="lights">';
+    for (var l = 0; l < 12; l++) {
+      h += '<circle cx="' + (14 + l * 30) + '" cy="' + (52 + (l % 2) * 6) + '" r="2.6" fill="' + (l % 3 ? '#FFE9A8' : '#FF9EC7') + '"/>';
+    }
+    h += '</g>';
+
+    // 공주 여섯 (테이블보다 먼저 그려야 테이블이 몸 아래쪽을 가린다)
+    PRINCESSES.forEach(function (p, i) {
+      var s = SEATS[i];
+      h += '<g class="pp pp' + (i + 1) + '" data-i="' + i + '">'
+        + '<svg x="' + s.x + '" y="' + s.y + '" width="' + PW + '" height="' + PH + '" viewBox="34 38 132 158" preserveAspectRatio="xMidYMid meet">'
+        + inner(p.svg) + '</svg></g>';
+    });
+
+    // 둥근 테이블
+    h += '<g class="ptable">';
+    h += '<path d="M8 214 L8 262 Q180 300 352 262 L352 214 Z" fill="#FF8FB8"/>';
+    h += '<path d="M8 250 Q30 262 52 252 Q74 264 96 254 Q118 266 140 256 Q162 268 180 258 Q198 268 220 256 Q242 266 264 254 Q286 264 308 252 Q330 262 352 250" fill="none" stroke="#fff" stroke-width="4" opacity=".75"/>';
+    h += '<text x="180" y="277" text-anchor="middle" font-family="Bagel Fat One, Jua, sans-serif" font-size="12" letter-spacing="1" fill="#fff">LAST BALL OF OUR 20s</text>';
+    h += '<ellipse cx="180" cy="214" rx="172" ry="46" fill="#FFC2D9" stroke="#2E1140" stroke-width="2.5"/>';
+    h += '<ellipse cx="180" cy="214" rx="150" ry="36" fill="none" stroke="#fff" stroke-width="1.5" stroke-dasharray="4 5" opacity=".8"/>';
+    // 앞접시와 음료
+    [[52, 226], [118, 238], [242, 238], [308, 226]].forEach(function (d) {
+      h += '<ellipse cx="' + d[0] + '" cy="' + d[1] + '" rx="17" ry="6.5" fill="#fff" stroke="#2E1140" stroke-width="1.5"/>';
+      h += '<ellipse cx="' + d[0] + '" cy="' + (d[1] - 1) + '" rx="8" ry="2.6" fill="#E2382B" opacity=".8"/>';
+    });
+    [[86, 206], [274, 206]].forEach(function (c) {
+      h += '<path d="M' + (c[0] - 6) + ' ' + (c[1] - 16) + ' L' + (c[0] + 6) + ' ' + (c[1] - 16) + ' L' + (c[0] + 5) + ' ' + c[1] + ' L' + (c[0] - 5) + ' ' + c[1] + ' Z" fill="#FFF3C4" stroke="#2E1140" stroke-width="1.4"/>';
+      h += '<path d="M' + (c[0] - 5) + ' ' + (c[1] - 10) + ' L' + (c[0] + 5) + ' ' + (c[1] - 10) + ' L' + (c[0] + 4.5) + ' ' + (c[1] - 1) + ' L' + (c[0] - 4.5) + ' ' + (c[1] - 1) + ' Z" fill="#7BE0D6"/>';
+    });
+    h += '</g>';
+
+    // 가운데 떡볶이 냄비
+    h += '<g class="pot boil" id="pot" role="button" tabindex="0" aria-label="떡볶이 한 입 먹기">';
+    h += '<ellipse cx="180" cy="222" rx="70" ry="22" fill="#2E1140" opacity=".18"/>';
+    h += '<rect x="102" y="208" width="18" height="6" rx="3" fill="#2E1140"/><rect x="240" y="208" width="18" height="6" rx="3" fill="#2E1140"/>';
+    h += '<ellipse class="rim" cx="180" cy="214" rx="64" ry="21" fill="#5A5A66" stroke="#2E1140" stroke-width="2.5"/>';
+    h += '<ellipse cx="180" cy="211" rx="57" ry="16" fill="#D7261E"/>';
+    h += '<ellipse cx="172" cy="207" rx="30" ry="7" fill="#F04A32" opacity=".8"/>';
+    // 떡, 어묵, 계란, 치즈, 파
+    var tt = [[148, 210, -18], [160, 204, 24], [176, 214, -6], [192, 205, 30], [206, 213, -28], [168, 218, 12], [214, 206, 8], [150, 216, 40], [196, 219, 16], [186, 199, -36]];
+    tt.forEach(function (t) { h += tteok(t[0], t[1], t[2]); });
+    h += '<path d="M128 206 L142 202 L140 212 Z" fill="#F2C089" stroke="#B5651D" stroke-width=".8"/>';
+    h += '<path d="M222 210 L234 205 L232 215 Z" fill="#F2C089" stroke="#B5651D" stroke-width=".8"/>';
+    h += '<ellipse cx="222" cy="200" rx="7" ry="5" fill="#fff"/><circle cx="222" cy="200" r="3" fill="#FFC23A"/>';
+    h += '<path d="M168 200 Q176 196 186 199 Q184 206 178 204 Q174 210 170 205 Z" fill="#FFD84A" opacity=".95"/>';
+    h += '<g fill="#3FAE4A"><circle cx="158" cy="212" r="1.4"/><circle cx="184" cy="209" r="1.4"/><circle cx="200" cy="216" r="1.4"/><circle cx="140" cy="210" r="1.4"/><circle cx="210" cy="204" r="1.4"/></g>';
+    h += '<g fill="#FF6A4D"><circle class="bub" cx="150" cy="203" r="2"/><circle class="bub" cx="198" cy="211" r="2.2"/><circle class="bub" cx="226" cy="214" r="1.8"/><circle class="bub" cx="134" cy="215" r="1.8"/></g>';
+    h += '</g>';
+    h += '<g class="steam" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".85" pointer-events="none">'
+      + '<path d="M160 192 Q154 182 160 174 Q166 166 160 158"/>'
+      + '<path d="M180 190 Q174 180 180 172 Q186 164 180 154"/>'
+      + '<path d="M200 192 Q194 182 200 174 Q206 166 200 158"/></g>';
+
+    // 이름표
+    PRINCESSES.forEach(function (p, i) {
+      var s = SEATS[i];
+      var cx = s.x + PW / 2, ty = s.y - 4;
+      h += '<g class="pname pname' + (i + 1) + '">'
+        + '<rect x="' + (cx - 20) + '" y="' + (ty - 11) + '" width="40" height="15" rx="7.5" fill="' + p.color + '"/>'
+        + '<text x="' + cx + '" y="' + (ty) + '" text-anchor="middle" font-family="Jua, sans-serif" font-size="10" fill="#fff">' + p.name + '</text></g>';
+    });
+
+    // 젓가락 (한 입 먹을 때만 보임)
+    h += '<g id="chop" opacity="0" pointer-events="none">'
+      + '<line x1="-3" y1="-26" x2="-1" y2="0" stroke="#C99A5B" stroke-width="2" stroke-linecap="round"/>'
+      + '<line x1="5" y1="-26" x2="1.5" y2="0" stroke="#B8874A" stroke-width="2" stroke-linecap="round"/>'
+      + '<rect x="-7" y="-2" width="14" height="6" rx="3" fill="#FBE6D2" stroke="#C0392B" stroke-width=".8"/>'
+      + '<rect x="-6" y="-1" width="12" height="2.5" rx="1.2" fill="#E2382B" opacity=".55"/></g>';
+    h += '<g id="nyams"></g>';
+    scene.innerHTML = h;
+
+    var pot = scene.querySelector('#pot');
+    pot.addEventListener('click', function () { bite(); });
+    pot.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); bite(); }
+    });
+  }
+
+  var lastEater = -1;
+  function bite(who) {
+    if (biting) return;
+    if (who == null) {
+      do { who = Math.floor(Math.random() * PRINCESSES.length); } while (who === lastEater);
+    }
+    lastEater = who;
+    biting = true;
+    var s = SEATS[who];
+    // 입 위치: 원래 그림 좌표 (100,112)
+    var mx = s.x + (100 - 34) / 132 * PW;
+    var my = s.y + (112 - 38) / 158 * PH;
+    var sx = 160 + Math.random() * 40, sy = 210;
+    var chop = scene.querySelector('#chop');
+    chop.style.transition = 'none';
+    chop.setAttribute('transform', 'translate(' + sx + ' ' + sy + ')');
+    chop.setAttribute('opacity', '1');
+    var t0 = null, dur = reduce ? 1 : 650;
+    function step(ts) {
+      if (t0 === null) t0 = ts;
+      var k = Math.min(1, (ts - t0) / dur);
+      var e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      var x = sx + (mx - sx) * e;
+      var y = sy + (my - sy) * e - Math.sin(Math.PI * e) * 40; // 위로 살짝 들었다가
+      chop.setAttribute('transform', 'translate(' + x + ' ' + y + ') rotate(' + (mx < sx ? 20 : -20) * e + ')');
+      if (k < 1) { requestAnimationFrame(step); return; }
+      chop.setAttribute('opacity', '0');
+      var g = scene.querySelector('.pp[data-i="' + who + '"]');
+      if (g && !reduce) { g.classList.remove('chew'); void g.getBBox(); g.classList.add('chew'); }
+      nyam(mx, s.y + 8);
+      setTimeout(function () { if (g) g.classList.remove('chew'); biting = false; }, 520);
+    }
+    requestAnimationFrame(step);
+  }
+
+  function nyam(x, y) {
+    var host = scene.querySelector('#nyams');
+    var words = ['냠!', '맵다!', '냠냠', '최고!', '🌶️ 하!'];
+    var w = words[Math.floor(Math.random() * words.length)];
+    var g = document.createElementNS(NS, 'g');
+    g.setAttribute('class', 'nyam');
+    g.innerHTML = '<rect x="' + (x - 22) + '" y="' + (y - 30) + '" width="44" height="19" rx="9.5" fill="#fff" stroke="#2E1140" stroke-width="1.6"/>'
+      + '<text x="' + x + '" y="' + (y - 16.5) + '" text-anchor="middle" font-family="Jua, sans-serif" font-size="11" fill="#E2382B">' + w + '</text>';
+    host.appendChild(g);
+    g.style.transition = 'opacity .5s ease .6s, transform 1.1s ease';
+    requestAnimationFrame(function () {
+      g.style.transform = 'translateY(-10px)';
+      g.style.opacity = '0';
+    });
+    setTimeout(function () { g.remove(); }, 1300);
+  }
+
+  function openParty(play) {
+    partyImg.hidden = true;
+    scene.hidden = false;
+    buildScene();
+    party.classList.remove('play', 'partystill');
+    void party.offsetWidth;
+    if (play && !reduce) party.classList.add('play');
+    party.hidden = false;
+    partySave.focus();
+    clearTimeout(biteTimer);
+    if (reduce) return;
+    // 다 앉고 나면 한 명씩 돌아가며 한 입
+    var order = [0, 1, 2, 3, 4, 5].sort(function () { return Math.random() - .5; });
+    var k = 0;
+    function next() {
+      if (party.hidden) return;
+      bite(order[k % order.length]);
+      k++;
+      biteTimer = setTimeout(next, k < 6 ? 1100 : 2600);
+    }
+    biteTimer = setTimeout(next, play ? 2300 : 700);
+    if (play) setTimeout(function () { burst(scene); }, 1900);
+  }
+
+  function closeParty() {
+    party.hidden = true;
+    clearTimeout(biteTimer);
+  }
+  document.getElementById('partyClose').addEventListener('click', closeParty);
+  party.addEventListener('click', function (e) { if (e.target === party) closeParty(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !party.hidden) closeParty();
+  });
+  document.getElementById('partyOpen').addEventListener('click', function () { openParty(true); });
+
+  partySave.addEventListener('click', function () {
+    if (typeof html2canvas !== 'function') return;
+    clearTimeout(biteTimer);
+    party.classList.add('partystill');
+    party.classList.remove('play');
+    partySave.disabled = true;
+    var card = document.getElementById('partycard');
+    setTimeout(function () {
+      html2canvas(card, { backgroundColor: null, scale: 2, useCORS: true }).then(function (cv) {
+        partyImg.src = cv.toDataURL('image/png');
+        partyImg.hidden = false;
+        scene.hidden = true;
+        partySave.disabled = false;
+        card.querySelector('.tip').textContent = window.matchMedia('(pointer: coarse)').matches
+          ? '이미지를 꾹 눌러서 사진첩에 저장하세요'
+          : '이미지를 우클릭해서 저장하세요';
+      }).catch(function () { partySave.disabled = false; });
+    }, 80);
+  });
+
   PRINCESSES.forEach(function (p) { paint(p.slug, false); });
   refresh(false);
+  // 주소 끝에 ?party 를 붙이면 6명이 안 모여도 파티 장면을 미리 볼 수 있다
+  if (/[?&]party\b/.test(location.search)) openParty(true);
 })();
 </script>
 </body>
