@@ -1253,6 +1253,28 @@
     box-shadow: 3px 4px 0 var(--lilac);
   }
   .askrow button.go { background: var(--mint); box-shadow: 3px 4px 0 var(--grape); }
+  .frame .editme {
+    display: block;
+    white-space: nowrap;
+    margin: 6px auto 0;
+    font-family: var(--round);
+    font-size: .72rem;
+    color: var(--grape);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .askleave {
+    margin: 14px 0 0;
+    padding: .3rem .5rem;
+    font-family: var(--round);
+    font-size: .78rem;
+    color: var(--ink-soft);
+    background: none;
+    border: 0;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
   .askrow button:active { transform: translate(1px, 2px); box-shadow: 1px 2px 0 var(--lilac); }
 
   /* 6명 다 모였을 때 뜨는 한 줄 */
@@ -1816,6 +1838,7 @@
       <button type="button" id="askNo">조금 더 생각</button>
       <button type="button" class="go" id="askYes">갈게요! 👑</button>
     </div>
+    <button type="button" class="askleave" id="askLeave" hidden>참석 취소하기</button>
   </div>
 </div>
 
@@ -2338,12 +2361,20 @@
       who.textContent = n.p.name + ' 공주';
       ttl.textContent = n.p.title;
       n.box.setAttribute('aria-label', n.p.name + ' 공주 참석 확정'
-        + (slug === me ? ' (누르면 취소할 수 있어요)' : ''));
+        + (slug === me ? ' (누르면 한마디를 고치거나 취소할 수 있어요)' : ''));
       if (rec.word) {
         var w = document.createElement('span');
         w.className = 'word';
         w.textContent = '\u201c' + rec.word + '\u201d';
         n.box.appendChild(w);
+      }
+      var oldEdit = n.box.querySelector('.editme');
+      if (oldEdit) oldEdit.remove();
+      if (slug === me) {
+        var ed = document.createElement('span');
+        ed.className = 'editme';
+        ed.textContent = rec.word ? '\u270f\ufe0f 고치기' : '\u270f\ufe0f 한마디 쓰기';
+        n.box.appendChild(ed);
       }
       if (animate && !reduce) {
         n.box.classList.remove('pop');
@@ -2351,6 +2382,8 @@
         n.box.classList.add('pop');
       }
     } else {
+      var staleEdit = n.box.querySelector('.editme');
+      if (staleEdit) staleEdit.remove();
       n.box.classList.add('empty');
       n.box.classList.remove('here');
       who.textContent = slug === me ? '이곳을 누르세요' : '???';
@@ -2411,24 +2444,43 @@
   // 내 액자를 누르면 묻는 창이 뜬다
   if (me) {
     var askTitle = document.getElementById('askTitle');
-    var undoMode = false;
-    function openAsk(undo) {
-      undoMode = undo;
-      askTitle.textContent = undo ? '참석을 취소할까요?' : '무도회에 오실 건가요?';
-      askLine.textContent = undo
-        ? '액자가 다시 ??? 로 돌아가요. 나중에 다시 수락할 수 있어요.'
-        : nodes[me].p.name + ' 공주, 12월 19일에 만날 수 있나요?';
-      askWord.hidden = undo;
-      askNo.textContent = undo ? '그대로 둘게요' : '조금 더 생각';
-      askYes.textContent = undo ? '취소할게요' : '갈게요! 👑';
-      askWord.value = '';
+    var askLeave = document.getElementById('askLeave');
+    var askMode = 'accept';   // accept: 수락 / edit: 한마디 고치기 / undo: 참석 취소
+    function openAsk(mode) {
+      askMode = mode;
+      var name = nodes[me].p.name;
+      if (mode === 'accept') {
+        askTitle.textContent = '무도회에 오실 건가요?';
+        askLine.textContent = name + ' 공주, 12월 19일에 만날 수 있나요?';
+        askNo.textContent = '조금 더 생각';
+        askYes.textContent = '갈게요! 👑';
+        askWord.value = '';
+      } else if (mode === 'edit') {
+        askTitle.textContent = '내 한마디 고치기 ✏️';
+        askLine.textContent = '고치면 다른 공주들 화면에도 바로 바뀌어요';
+        askNo.textContent = '닫기';
+        askYes.textContent = '저장할게요';
+        askWord.value = (state[me] && state[me].word) || '';
+      } else {
+        askTitle.textContent = '참석을 취소할까요?';
+        askLine.textContent = '액자가 다시 ??? 로 돌아가요. 나중에 다시 수락할 수 있어요.';
+        askNo.textContent = '그대로 둘게요';
+        askYes.textContent = '취소할게요';
+      }
+      askWord.hidden = mode === 'undo';
+      askLeave.hidden = mode !== 'edit';
       ask.hidden = false;
-      setTimeout(function () { (undo ? askNo : askWord).focus(); }, 50);
+      setTimeout(function () {
+        if (mode === 'undo') { askNo.focus(); return; }
+        askWord.focus();
+        try { askWord.setSelectionRange(askWord.value.length, askWord.value.length); } catch (e) {}
+      }, 50);
     }
-    // 빈 액자를 누르면 수락, 채워진 내 액자를 누르면 취소를 묻는다
+    // 빈 액자를 누르면 수락, 채워진 내 액자를 누르면 한마디 고치기
     nodes[me].box.addEventListener('click', function () {
-      openAsk(!!state[me]);
+      openAsk(state[me] ? 'edit' : 'accept');
     });
+    askLeave.addEventListener('click', function () { openAsk('undo'); });
 
     askNo.addEventListener('click', function () { ask.hidden = true; });
     ask.addEventListener('click', function (e) {
@@ -2442,20 +2494,30 @@
       ask.hidden = true;
       if (!loaded) return;
       var before = state[me];
-      var next = undoMode ? null : { at: Date.now(), word: askWord.value.trim().slice(0, 24) };
+      var word = askWord.value.trim().slice(0, 24);
+      if (askMode === 'edit' && !before) return;
+      if (askMode === 'edit' && word === (before.word || '')) return;
+      var next = askMode === 'undo' ? null
+        : { at: askMode === 'edit' ? before.at : Date.now(), word: word };
       var copy = {};
       for (var k in state) copy[k] = state[k];
       if (next) copy[me] = next; else delete copy[me];
-      apply(copy, true);
-      if (next && !reduce) burst(nodes[me].box);
+      apply(copy, askMode !== 'edit');
+      if (askMode === 'accept' && !reduce) burst(nodes[me].box);
       if (!shared) { save(state); return; }
-      var body = next ? { at: { '.sv': 'timestamp' } } : null;
-      if (next && next.word) body.word = next.word;
-      fetch(DB_URL + '/hall/' + me + '.json', {
-        method: next ? 'PUT' : 'DELETE',
-        headers: { 'Content-Type': 'application/json' },
-        body: next ? JSON.stringify(body) : undefined
-      }).then(function (r) {
+      var req;
+      if (askMode === 'edit') {
+        // 한마디만 바꾼다 (빈칸이면 한마디를 지운다)
+        req = { method: 'PATCH', body: JSON.stringify({ word: word || null }) };
+      } else if (next) {
+        var body = { at: { '.sv': 'timestamp' } };
+        if (word) body.word = word;
+        req = { method: 'PUT', body: JSON.stringify(body) };
+      } else {
+        req = { method: 'DELETE' };
+      }
+      req.headers = { 'Content-Type': 'application/json' };
+      fetch(DB_URL + '/hall/' + me + '.json', req).then(function (r) {
         if (!r.ok) throw new Error(r.status);
       }).catch(function () {
         var back = {};
