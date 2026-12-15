@@ -1182,7 +1182,8 @@
     background: #FFF;
     border: 2px solid #EBD9A6;
     border-radius: 9px;
-    word-break: break-word;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
     animation: wordin .4s ease;
   }
   @keyframes wordin {
@@ -1262,6 +1263,14 @@
     color: var(--grape);
     text-decoration: underline;
     text-underline-offset: 3px;
+  }
+  .askcount {
+    display: block;
+    margin: 4px 4px 0 0;
+    text-align: right;
+    font-family: var(--round);
+    font-size: .72rem;
+    color: var(--ink-soft);
   }
   .askleave {
     margin: 14px 0 0;
@@ -1827,7 +1836,8 @@
   <div class="askbox" role="dialog" aria-modal="true" aria-labelledby="askTitle">
     <h3 id="askTitle">무도회에 오실 건가요?</h3>
     <p id="askLine">수락하면 액자에 공주님 모습이 나타나요</p>
-    <input id="askWord" type="text" maxlength="24" placeholder="한마디 남기기 (안 써도 돼요)" autocomplete="off">
+    <input id="askWord" type="text" maxlength="50" placeholder="한마디 남기기 (안 써도 돼요)" autocomplete="off">
+    <span class="askcount" id="askCount" aria-live="polite">0/50</span>
     <div class="askrow">
       <button type="button" id="askNo">조금 더 생각</button>
       <button type="button" class="go" id="askYes">갈게요! 👑</button>
@@ -2463,6 +2473,7 @@
       }
       askWord.hidden = mode === 'undo';
       askLeave.hidden = mode !== 'edit';
+      countWord();
       ask.hidden = false;
       setTimeout(function () {
         if (mode === 'undo') { askNo.focus(); return; }
@@ -2475,6 +2486,12 @@
       openAsk(state[me] ? 'edit' : 'accept');
     });
     askLeave.addEventListener('click', function () { openAsk('undo'); });
+    var askCount = document.getElementById('askCount');
+    function countWord() {
+      askCount.textContent = askWord.value.length + '/50';
+      askCount.hidden = askWord.hidden;
+    }
+    askWord.addEventListener('input', countWord);
 
     askNo.addEventListener('click', function () { ask.hidden = true; });
     ask.addEventListener('click', function (e) {
@@ -2488,7 +2505,7 @@
       ask.hidden = true;
       if (!loaded) return;
       var before = state[me];
-      var word = askWord.value.trim().slice(0, 24);
+      var word = askWord.value.trim().slice(0, 50);
       if (askMode === 'edit' && !before) return;
       if (askMode === 'edit' && word === (before.word || '')) return;
       var next = askMode === 'undo' ? null
