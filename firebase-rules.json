@@ -8,7 +8,7 @@
         ".write": "$slug.matches(/^(minhee|sujin|junghee|jueun|minyoung|yujin)$/)",
         ".validate": "newData.hasChildren(['at'])",
         "at": { ".validate": "newData.isNumber() && newData.val() <= now + 60000" },
-        "word": { ".validate": "newData.isString() && newData.val().length <= 24" },
+        "word": { ".validate": "newData.isString() && newData.val().length <= 60" },
         "$other": { ".validate": false }
       }
     }
