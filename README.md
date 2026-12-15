@@ -45,7 +45,7 @@
 
 - 주소 끝에 `?party` → 6명이 안 모여도 파티 장면 미리 보기
 - 주소 끝에 `?reset` → 이 기기에 저장된 수락 기록 초기화
-- 수락 기록은 각자의 기기(브라우저)에만 저장됩니다
+- 공유 대기실: 각 페이지의 `var DB_URL = '...'`에 Firebase Realtime Database 주소를 넣으면 수락 기록이 모두에게 실시간으로 공유됩니다. 보안 규칙은 `firebase-rules.json`을 Firebase 콘솔 → Realtime Database → 규칙 탭에 붙여 넣습니다. 비어 있으면 각자의 기기(브라우저)에만 저장됩니다
 
 ---
 

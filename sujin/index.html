@@ -2254,6 +2254,11 @@
   var askNo = document.getElementById('askNo');
 
   var STORE = 'princess-rsvp-v1';
+  // ── 공유 대기실 ──
+  // Firebase Realtime Database 주소. 여기가 채워져 있으면 수락 기록이 모두에게 실시간으로 공유되고,
+  // 비어 있으면 예전처럼 이 기기에만 저장된다.
+  var DB_URL = '';
+  var shared = !!DB_URL;
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // 이 초대장의 주인이 누구인지는 주소로 알아낸다 (.../sujin/ -> sujin).
@@ -2282,9 +2287,11 @@
     } catch (e) {}
   }
 
-  var state = load();
+  var state = shared ? {} : load();
+  var loaded = !shared;
   // 주소 끝에 ?reset 을 붙여 열면 이 기기에 저장된 수락 기록을 모두 지운다
-  if (/[?&]reset\b/.test(location.search)) {
+  // (공유 대기실의 기록은 여기서 지우지 않는다. Firebase 콘솔에서 지운다)
+  if (!shared && /[?&]reset\b/.test(location.search)) {
     state = {};
     save(state);
     try { history.replaceState(null, '', location.pathname); } catch (e) {}
@@ -2354,6 +2361,10 @@
   }
 
   function refresh(animate) {
+    if (!loaded) {
+      tallyText.textContent = '대기실 불러오는 중…';
+      return;
+    }
     var n = 0;
     PRINCESSES.forEach(function (p) { if (state[p.slug]) n++; });
     tallyBar.style.width = (n / PRINCESSES.length * 100) + '%';
@@ -2429,19 +2440,30 @@
 
     askYes.addEventListener('click', function () {
       ask.hidden = true;
-      if (undoMode) {
-        delete state[me];
-        save(state);
-        paint(me, false);
-        refresh(false);
-        return;
-      }
-      state[me] = { at: Date.now(), word: askWord.value.trim().slice(0, 24) };
-      save(state);
-      paint(me, true);
-      refresh(true);
-      if (!reduce) burst(nodes[me].box);
-      if (hall.classList.contains('full')) setTimeout(function () { openParty(true); }, reduce ? 0 : 1100);
+      if (!loaded) return;
+      var before = state[me];
+      var next = undoMode ? null : { at: Date.now(), word: askWord.value.trim().slice(0, 24) };
+      var copy = {};
+      for (var k in state) copy[k] = state[k];
+      if (next) copy[me] = next; else delete copy[me];
+      apply(copy, true);
+      if (next && !reduce) burst(nodes[me].box);
+      if (!shared) { save(state); return; }
+      var body = next ? { at: { '.sv': 'timestamp' } } : null;
+      if (next && next.word) body.word = next.word;
+      fetch(DB_URL + '/hall/' + me + '.json', {
+        method: next ? 'PUT' : 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: next ? JSON.stringify(body) : undefined
+      }).then(function (r) {
+        if (!r.ok) throw new Error(r.status);
+      }).catch(function () {
+        var back = {};
+        for (var k in state) back[k] = state[k];
+        if (before) back[me] = before; else delete back[me];
+        apply(back, false);
+        tallyText.textContent = '연결이 불안정해요. 잠시 뒤 다시 눌러 주세요';
+      });
     });
   }
 
@@ -2666,8 +2688,88 @@
     }, 80);
   });
 
+  // 새 상태를 받아서 바뀐 액자만 다시 그린다.
+  // 다섯 명 → 여섯 명이 되는 순간에는 (누가 마지막이든) 모두의 화면에서 파티가 열린다.
+  var wasFull = false;
+  function apply(next, animate) {
+    var old = state;
+    state = next || {};
+    var n = 0;
+    PRINCESSES.forEach(function (p) {
+      var a = old[p.slug], b = state[p.slug];
+      if (b) n++;
+      var changed = !a !== !b || (a && b && (a.word || '') !== (b.word || ''));
+      if (changed) paint(p.slug, animate && !!b && !a);
+      // 다른 공주가 방금 들어오면 그 액자에서도 반짝
+      if (animate && b && !a && !reduce && p.slug !== me) burst(nodes[p.slug].box);
+    });
+    var full = n === PRINCESSES.length;
+    refresh(animate && full && !wasFull);
+    if (animate && full && !wasFull) {
+      setTimeout(function () { openParty(true); }, reduce ? 0 : 1100);
+    }
+    wasFull = full;
+  }
+
+  // 공유 대기실: 처음 한 번 받아오고, 그 뒤로는 바뀔 때마다 실시간으로 받는다
+  function connect() {
+    if (!window.EventSource) { poll(); return; }
+    var es = new EventSource(DB_URL + '/hall.json');
+    function onData(e, merge) {
+      var msg;
+      try { msg = JSON.parse(e.data); } catch (err) { return; }
+      if (!msg) return;
+      var copy = {};
+      for (var k in state) copy[k] = state[k];
+      var path = (msg.path || '/').split('/').filter(Boolean);
+      if (!path.length) {
+        if (merge) {
+          for (var m in (msg.data || {})) {
+            if (msg.data[m] == null) delete copy[m]; else copy[m] = msg.data[m];
+          }
+        } else {
+          copy = msg.data || {};
+        }
+      } else {
+        var slug = path[0];
+        if (path.length === 1) {
+          if (msg.data == null) delete copy[slug];
+          else if (merge) { var r = {}; for (var q in copy[slug]) r[q] = copy[slug][q]; for (var w in msg.data) r[w] = msg.data[w]; copy[slug] = r; }
+          else copy[slug] = msg.data;
+        } else {
+          var rec = {}; for (var z in copy[slug]) rec[z] = copy[slug][z];
+          if (msg.data == null) delete rec[path[1]]; else rec[path[1]] = msg.data;
+          copy[slug] = rec;
+        }
+      }
+      var first = !loaded;
+      loaded = true;
+      if (first) wasFull = false;
+      // 처음 받아올 때는 반짝이 없이 조용히 그린다. 이미 6명이면 파티는 버튼으로만 연다
+      if (first) {
+        state = {};
+        apply(copy, false);
+      } else {
+        apply(copy, true);
+      }
+    }
+    es.addEventListener('put', function (e) { onData(e, false); });
+    es.addEventListener('patch', function (e) { onData(e, true); });
+    es.addEventListener('cancel', function () { es.close(); poll(); });
+  }
+  // 실시간 연결을 못 쓰는 브라우저: 10초마다 다시 받아 온다
+  function poll() {
+    fetch(DB_URL + '/hall.json').then(function (r) { return r.json(); }).then(function (d) {
+      var first = !loaded;
+      loaded = true;
+      if (first) { state = {}; apply(d || {}, false); } else apply(d || {}, true);
+    }).catch(function () {}).then(function () { setTimeout(poll, 10000); });
+  }
+
   PRINCESSES.forEach(function (p) { paint(p.slug, false); });
   refresh(false);
+  wasFull = hall.classList.contains('full');
+  if (shared) connect();
   // 주소 끝에 ?party 를 붙이면 6명이 안 모여도 파티 장면을 미리 볼 수 있다
   if (/[?&]party\b/.test(location.search)) openParty(true);
 })();
